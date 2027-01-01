@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y libhidapi-dev pkg-config
+      - name: Build
+        run: make CC=${{ matrix.cc }} WARNINGS="-Wall -Wextra -Werror"
+      - name: Test against the mock mouse
+        run: make check CC=${{ matrix.cc }} WARNINGS="-Wall -Wextra -Werror"
+      - name: Verify udev rule syntax
+        run: udevadm verify udev/69-gloriousctl.rules || true

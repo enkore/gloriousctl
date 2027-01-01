@@ -1,0 +1,22 @@
+# Let the user at the local seat configure supported mice with gloriousctl.
+#
+# Only the configuration interface (USB interface 01) is opened up, and only
+# for the logged-in user ("uaccess"), not for every account on the machine.
+# The file name must sort before 73-seat-late.rules for the tag to apply.
+#
+# Install:  sudo make install-udev
+#           sudo udevadm control --reload-rules
+#           sudo udevadm trigger --subsystem-match=hidraw   (or replug the mouse)
+
+ACTION=="remove", GOTO="gloriousctl_end"
+SUBSYSTEM!="hidraw", GOTO="gloriousctl_end"
+ENV{ID_USB_INTERFACE_NUM}!="01", GOTO="gloriousctl_end"
+
+# Glorious Model O / O-
+ATTRS{idVendor}=="258a", ATTRS{idProduct}=="0036", TAG+="uaccess"
+# Glorious Model D
+ATTRS{idVendor}=="258a", ATTRS{idProduct}=="0033", TAG+="uaccess"
+# Dream Machines DM5, Glorious Model O with old firmware
+ATTRS{idVendor}=="258a", ATTRS{idProduct}=="0027", TAG+="uaccess"
+
+LABEL="gloriousctl_end"
